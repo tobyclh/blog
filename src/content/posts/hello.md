@@ -4,7 +4,6 @@ date: 2026-12-30
 summary: A first note on this blog.
 draft: false
 ---
+Hi, I am Toby. 
 
-This is the personal blog. New articles show up in the sidebar.
-
-Use the Pages CMS editor to write and publish. Drafts stay off the site until you turn **Draft** off.
+I do animation research for a living, but sometimes I spend time doing random stuffs, those goes here.
