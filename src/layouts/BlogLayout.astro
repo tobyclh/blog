@@ -1,0 +1,70 @@
+---
+import '@fontsource/iosevka/latin-400.css';
+import '@fontsource/iosevka/latin-700.css';
+import '../styles/global.css';
+import fieldScript from '../scripts/field.js?url';
+
+interface PostLink {
+  id: string;
+  title: string;
+  date: Date;
+}
+
+interface Props {
+  title?: string;
+  description: string;
+  posts: PostLink[];
+  current?: string;
+}
+
+const { title, description, posts, current } = Astro.props;
+const pageTitle = title ? `${title} | Toby` : 'Toby';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const formatDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' });
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="shell">
+      <aside class="sidebar">
+        <a class="brand" href="/">Toby<span>blog.tobyclh.com</span></a>
+        <a class="home-link" href="https://tobyclh.com">tobyclh.com</a>
+        <button class="menu" type="button" aria-expanded="false">Articles</button>
+        <nav aria-label="Articles">
+          <ul class="posts">
+            {posts.map((post) => (
+              <li>
+                <a href={`/posts/${post.id}/`} aria-current={current === post.id ? 'page' : undefined}>
+                  <time datetime={post.date.toISOString()}>{formatDate.format(post.date)}</time>
+                  {post.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </aside>
+      <main>
+        <slot />
+      </main>
+    </div>
+    <script src={fieldScript} defer></script>
+    <script>
+      const sidebar = document.querySelector('.sidebar');
+      const menu = document.querySelector('.menu');
+      menu?.addEventListener('click', () => {
+        const open = sidebar?.classList.toggle('open');
+        menu.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    </script>
+  </body>
+</html>

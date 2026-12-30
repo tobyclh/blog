@@ -1,0 +1,14 @@
+---
+import { getCollection } from 'astro:content';
+import BlogLayout from '../layouts/BlogLayout.astro';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id));
+const links = posts.map((post) => ({ id: post.id, title: post.data.title, date: post.data.date }));
+---
+
+<BlogLayout title="Not found" description="That page is not on this blog." posts={links}>
+  <h1>Not found</h1>
+  <p class="summary">That page is not on this blog.</p>
+  <p><a href="/">Back</a></p>
+</BlogLayout>

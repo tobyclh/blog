@@ -1,0 +1,28 @@
+---
+import { getCollection, render } from 'astro:content';
+import BlogLayout from '../layouts/BlogLayout.astro';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id));
+const latest = posts[0];
+const links = posts.map((post) => ({ id: post.id, title: post.data.title, date: post.data.date }));
+const rendered = latest ? await render(latest) : undefined;
+const Content = rendered?.Content;
+const displayDate = latest
+  ? new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(latest.data.date)
+  : undefined;
+---
+
+<BlogLayout description="Personal notes by Toby Chong." posts={links} current={latest?.id}>
+  {latest && Content ? (
+    <>
+      <h1>{latest.data.title}</h1>
+      <time datetime={latest.data.date.toISOString()}>{displayDate}</time>
+      <div class="post-body">
+        <Content />
+      </div>
+    </>
+  ) : (
+    <p class="empty">No posts yet.</p>
+  )}
+</BlogLayout>
